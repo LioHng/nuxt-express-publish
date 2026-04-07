@@ -56,6 +56,7 @@ export default {
     }
   },
   async asyncData ({ params, $axios, error }) {
+    console.log('开始请求');
     try {
       const data = await $axios.$get(`/api/news/${params.category}`)
       return {
@@ -94,6 +95,9 @@ export default {
     keyword () {
       this.page = 1
     }
+  },
+  mounted() {
+    console.log('=============',);
   }
 }
 </script>

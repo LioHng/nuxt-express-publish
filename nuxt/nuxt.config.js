@@ -48,7 +48,7 @@ export default {
   },
   
   generate: {
-    dir: 'demo'
+    dir: '../express/public'
   },
   
   // 服务器配置
