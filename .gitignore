@@ -2,7 +2,7 @@
 node_modules
 package-lock.json
 yarn.lock
-
+/nuxt/demo/
 # Nuxt build
 .nuxt
 dist

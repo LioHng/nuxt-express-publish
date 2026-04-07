@@ -35,12 +35,8 @@ export default {
   },
 
   axios: {
-    baseURL: '/'
+    baseURL: 'http://localhost:3001'
   },
-
-  serverMiddleware: [
-    { path: '/api', handler: '~/mock/index.js' }
-  ],
 
   router: {
     middleware: 'auth',
