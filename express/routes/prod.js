@@ -2,6 +2,7 @@ const express = require('express')
 const router = express.Router()
 const { exec } = require('child_process')
 const path = require('path')
+const fs = require('fs')
 
 // 打包状态
 let isBuilding = false
@@ -66,6 +67,12 @@ router.get('/status', (req, res) => {
     isBuilding,
     log: buildLog.slice(-50) // 返回最近 50 条日志
   })
+})
+
+// GET /prod/build_page - 打包操作页面
+router.get('/build_page', (req, res) => {
+  const html = fs.readFileSync(path.resolve(__dirname, '../views/build_page.html'), 'utf-8')
+  res.send(html)
 })
 
 module.exports = router

@@ -48,4 +48,5 @@ app.listen(PORT, () => {
   console.log(`  GET http://localhost:${PORT}/api/site`)
   console.log(`  GET http://localhost:${PORT}/api/news/:category`)
   console.log(`  GET http://localhost:${PORT}/api/article/:id`)
+  console.log(`  GET http://localhost:${PORT}/prod/build_page`)
 })

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>站点发布管理</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #0f172a; color: #e2e8f0; min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; padding: 40px 20px;
+  }
+  h1 { font-size: 24px; margin-bottom: 8px; color: #f8fafc; }
+  .subtitle { color: #94a3b8; margin-bottom: 32px; font-size: 14px; }
+  #buildBtn {
+    padding: 14px 48px; font-size: 16px; font-weight: 600;
+    border: none; border-radius: 8px; cursor: pointer;
+    background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff;
+    transition: all .2s; box-shadow: 0 4px 14px rgba(37,99,235,.4);
+  }
+  #buildBtn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(37,99,235,.5); }
+  #buildBtn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+  .status-bar {
+    margin-top: 24px; padding: 10px 20px; border-radius: 8px;
+    font-size: 14px; display: none; width: 100%; max-width: 800px; text-align: center;
+  }
+  .status-bar.building { display: block; background: #1e3a5f; color: #60a5fa; }
+  .status-bar.success { display: block; background: #14532d; color: #4ade80; }
+  .status-bar.error   { display: block; background: #7f1d1d; color: #f87171; }
+  #logBox {
+    margin-top: 24px; width: 100%; max-width: 800px;
+    background: #1e293b; border-radius: 10px; padding: 20px;
+    font-family: "Cascadia Code", "Fira Code", "Consolas", monospace;
+    font-size: 13px; line-height: 1.7; white-space: pre-wrap;
+    word-break: break-all; max-height: 60vh; overflow-y: auto;
+    border: 1px solid #334155; display: none;
+  }
+  #logBox::-webkit-scrollbar { width: 6px; }
+  #logBox::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+</style>
+</head>
+<body>
+  <h1>站点发布管理</h1>
+  <p class="subtitle">点击发布按钮，执行 nuxt generate 静态站点打包</p>
+  <button id="buildBtn" onclick="startBuild()">发布</button>
+  <div id="statusBar" class="status-bar"></div>
+  <div id="logBox"></div>
+
+<script>
+let pollTimer = null
+let lastLogLen = 0
+
+function $(id) { return document.getElementById(id) }
+
+function startBuild() {
+  var btn = $('buildBtn')
+  var bar = $('statusBar')
+  var box = $('logBox')
+  btn.disabled = true
+  bar.className = 'status-bar building'
+  bar.textContent = '正在发起打包任务...'
+  box.style.display = 'block'
+  box.textContent = ''
+  lastLogLen = 0
+
+  fetch('/prod/build')
+    .then(function(r) { return r.json() })
+    .then(function(data) {
+      if (data.status === 'building') {
+        bar.className = 'status-bar error'
+        bar.textContent = '已有打包任务正在进行中，请等待完成'
+        btn.disabled = false
+        return
+      }
+      bar.textContent = '打包已启动，等待日志输出...'
+      pollTimer = setInterval(pollStatus, 2000)
+    })
+    .catch(function(e) {
+      bar.className = 'status-bar error'
+      bar.textContent = '请求失败: ' + e.message
+      btn.disabled = false
+    })
+}
+
+function pollStatus() {
+  fetch('/prod/status')
+    .then(function(r) { return r.json() })
+    .then(function(data) {
+      var box = $('logBox')
+      var bar = $('statusBar')
+      var btn = $('buildBtn')
+
+      // 拼接新日志
+      var logs = data.log || []
+      if (logs.length > lastLogLen) {
+        var newLogs = logs.slice(lastLogLen)
+        if (box.textContent) box.textContent += '\n'
+        box.textContent += newLogs.join('\n')
+        lastLogLen = logs.length
+        box.scrollTop = box.scrollHeight
+      }
+
+      if (!data.isBuilding) {
+        clearInterval(pollTimer)
+        pollTimer = null
+        btn.disabled = false
+
+        var lastLine = logs.length ? logs[logs.length - 1] : ''
+        if (lastLine.indexOf('打包完成') !== -1) {
+          bar.className = 'status-bar success'
+          bar.textContent = '打包完成!'
+        } else if (lastLine.indexOf('打包失败') !== -1 || lastLine.indexOf('Error') !== -1) {
+          bar.className = 'status-bar error'
+          bar.textContent = '打包失败，请查看日志'
+        } else {
+          bar.className = 'status-bar success'
+          bar.textContent = '打包任务已结束'
+        }
+      }
+    })
+}
+</script>
+</body>
+</html>

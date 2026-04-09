@@ -1,16 +1,16 @@
 <template>
-  <div class="list-page">
+  <div class="wzry-list">
     <div class="decor-line" />
     <div class="container">
-      <NuxtLink class="back-link" to="/"><- 返回官网首页</NuxtLink>
+      <NuxtLink class="back-link" to="/wzry">← 返回官网</NuxtLink>
       <h1>{{ categoryName }}资讯</h1>
-      <p class="subtitle">共 {{ list.length }} 篇内容，支持关键词检索与分页。</p>
+      <p class="subtitle">共 {{ list.length }} 篇内容</p>
       <div class="toolbar">
         <input
           v-model.trim="keyword"
           type="text"
           class="search"
-          placeholder="输入关键词搜索标题或摘要"
+          placeholder="搜索标题或摘要"
         >
         <span class="result">{{ filtered.length }} 条结果</span>
       </div>
@@ -19,7 +19,7 @@
         <NuxtLink
           v-for="item in paginated"
           :key="item.id"
-          :to="`/article/${item.id}`"
+          :to="`/wzry/article/${item.id}`"
           class="article-card"
         >
           <div class="card-cover" :style="{ backgroundImage: `url(${item.cover})` }" />
@@ -35,30 +35,29 @@
       </div>
 
       <div class="pager" v-if="totalPage > 1">
-        <button :disabled="page===1" @click="page--">上一页</button>
+        <button :disabled="page === 1" @click="page--">上一页</button>
         <span>第 {{ page }} / {{ totalPage }} 页</span>
-        <button :disabled="page===totalPage" @click="page++">下一页</button>
+        <button :disabled="page === totalPage" @click="page++">下一页</button>
       </div>
 
-      <p v-else class="empty">没有匹配的文章，请更换关键词。</p>
+      <p v-else class="empty">没有匹配的文章</p>
     </div>
   </div>
 </template>
 
 <script>
 export default {
-  name: 'CategoryListPage',
+  name: 'WzryCategory',
   data () {
     return {
       keyword: '',
       page: 1,
-      pageSize: 3
+      pageSize: 5
     }
   },
   async asyncData ({ params, $axios, error }) {
-    console.log('开始请求');
     try {
-      const data = await $axios.$get(`/api/news/${params.category}`)
+      const data = await $axios.$get(`/api/wzry/news/${params.category}`)
       return {
         list: data.list || [],
         categoryName: data.categoryName || '未知栏目'
@@ -69,10 +68,7 @@ export default {
         ? e.response.data.message
         : '栏目数据加载失败'
       error({ statusCode: status, message })
-      return {
-        list: [],
-        categoryName: '未知栏目'
-      }
+      return { list: [], categoryName: '未知栏目' }
     }
   },
   computed: {
@@ -95,18 +91,15 @@ export default {
     keyword () {
       this.page = 1
     }
-  },
-  mounted() {
-    console.log('=============',);
   }
 }
 </script>
 
 <style scoped>
-.list-page {
+.wzry-list {
   min-height: 100vh;
-  background: linear-gradient(180deg, #090e20 0%, #0b132b 100%);
-  color: #eef4ff;
+  background: linear-gradient(180deg, #1a0f00 0%, #2d1810 50%, #0d0805 100%);
+  color: #f8f0e0;
   position: relative;
 }
 
@@ -116,77 +109,87 @@ export default {
   left: 0;
   right: 0;
   height: 2px;
-  background: linear-gradient(90deg, #7f5af0, #2cb67d, #7f5af0);
+  background: linear-gradient(90deg, transparent, #e4b563, #c73e3e, #e4b563, transparent);
   background-size: 200% 100%;
-  animation: scan 3.2s linear infinite;
+  animation: scan 3s linear infinite;
+}
+
+@keyframes scan {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
 }
 
 .container {
-  max-width: 1040px;
+  max-width: 1000px;
   margin: 0 auto;
-  padding: 42px 18px 70px;
+  padding: 40px 20px 70px;
 }
 
 .back-link {
-  color: #9eb7ff;
+  color: #c9a045;
   text-decoration: none;
 }
 
 h1 {
   margin: 16px 0 8px;
-  font-size: 42px;
+  font-size: 38px;
+  color: #e4b563;
 }
 
 .subtitle {
-  margin: 0 0 26px;
-  color: rgba(234, 241, 255, 0.82);
+  margin: 0 0 24px;
+  color: rgba(248, 240, 224, 0.7);
 }
 
 .toolbar {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 16px;
+  gap: 16px;
+  margin-bottom: 20px;
 }
 
 .search {
-  width: 320px;
-  max-width: 100%;
-  padding: 10px 12px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: rgba(14, 20, 42, 0.8);
-  color: #fff;
+  width: 300px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(228, 181, 99, 0.3);
+  background: rgba(30, 20, 10, 0.8);
+  color: #f8f0e0;
+}
+
+.search::placeholder {
+  color: rgba(248, 240, 224, 0.4);
 }
 
 .result {
-  color: #8ab5ff;
+  color: #c9a045;
 }
 
 .list-wrap {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 16px;
 }
 
 .article-card {
   display: grid;
-  grid-template-columns: 240px 1fr;
-  text-decoration: none;
-  color: #fff;
-  border-radius: 14px;
+  grid-template-columns: 220px 1fr;
+  border-radius: 12px;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.04);
-  transition: transform 0.22s ease, border-color 0.22s ease;
+  border: 1px solid rgba(228, 181, 99, 0.2);
+  background: rgba(228, 181, 99, 0.05);
+  text-decoration: none;
+  color: #f8f0e0;
+  transition: all 0.2s;
 }
 
 .article-card:hover {
   transform: translateY(-4px);
-  border-color: rgba(147, 214, 255, 0.88);
+  border-color: #e4b563;
 }
 
 .card-cover {
-  min-height: 160px;
+  min-height: 150px;
   background-size: cover;
   background-position: center;
 }
@@ -195,42 +198,47 @@ h1 {
   padding: 18px;
 }
 
-h2 {
+.card-content h2 {
   margin: 0 0 10px;
+  font-size: 18px;
+  color: #f8f0e0;
 }
 
 .card-content p {
   margin: 0;
-  color: rgba(236, 240, 255, 0.86);
-  line-height: 1.7;
+  font-size: 14px;
+  color: rgba(248, 240, 224, 0.75);
+  line-height: 1.6;
 }
 
 .meta {
-  margin-top: 16px;
+  margin-top: 14px;
   display: flex;
-  gap: 14px;
-  color: #88e1b4;
+  gap: 16px;
+  color: #c9a045;
   font-size: 13px;
 }
 
 .empty {
-  margin-top: 24px;
-  color: #d5defa;
+  margin-top: 40px;
+  text-align: center;
+  color: rgba(248, 240, 224, 0.6);
 }
 
 .pager {
-  margin-top: 18px;
+  margin-top: 24px;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
+  justify-content: center;
 }
 
 .pager button {
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(255, 255, 255, 0.06);
-  color: #fff;
-  padding: 6px 12px;
-  border-radius: 8px;
+  padding: 8px 16px;
+  border: 1px solid rgba(228, 181, 99, 0.3);
+  background: rgba(228, 181, 99, 0.1);
+  color: #f8f0e0;
+  border-radius: 6px;
   cursor: pointer;
 }
 
@@ -239,16 +247,7 @@ h2 {
   cursor: not-allowed;
 }
 
-@keyframes scan {
-  from {
-    background-position: 0 0;
-  }
-  to {
-    background-position: 200% 0;
-  }
-}
-
-@media (max-width: 760px) {
+@media (max-width: 700px) {
   .article-card {
     grid-template-columns: 1fr;
   }
